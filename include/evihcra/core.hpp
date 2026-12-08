@@ -64,7 +64,7 @@ struct EncodingPlan {
     std::uint64_t blocks = 1;
     std::uint64_t packed_size = 0;
     std::uint64_t lower_blocks = 0; // leading blocks use width-1, still all nonempty
-    // DEFLATE: trailing blocks carry the widest dynamic header (width 15 only).
+    // DEFLATE: trailing blocks carry the 15-bit widest dynamic header (base width 9..15).
     // LZMA2: leading one-byte chunks are LZMA-coded instead of stored.
     // DEFLATE/BZip2: trailing one-byte blocks carry the widest header/tables.
     // Brotli: trailing one-byte meta-blocks carry the wide, active trees.

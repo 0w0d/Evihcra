@@ -61,9 +61,26 @@ int main() {
         check(lean.packed_size == 717824 && !lean.fat_blocks,
               "Lean books still reach 1402 bits/byte");
         auto beyond = plan_deflate(4096, 1000000, 4096, false, false);
-        check(beyond.fat_blocks && beyond.packed_size == 1000000 &&
+        check(beyond.width == 15 && beyond.fat_blocks && beyond.packed_size == 1000000 &&
                   encode_deflate(Bytes(4096, 7), beyond).size() == 1000000,
               "Fat blocks land exactly past the lean reach");
+        // Mixed-width fat plans: narrower base widths (9..14) alongside 15-bit fat blocks.
+        auto mixed_fat = plan_deflate(10, 1758, 10, false, false);
+        check(mixed_fat.packed_size == 1758 && mixed_fat.fat_blocks > 0 && mixed_fat.width < 15 &&
+                  encode_deflate(Bytes(10, 0x5a), mixed_fat).size() == 1758,
+              "Mixed-width fat blocks land exactly on 1758 bytes");
+        auto straddle = plan_deflate(17, 1778, 10, false, false);
+        check(straddle.packed_size == 1778 && straddle.width < 15 && straddle.lower_blocks > 0 &&
+                  straddle.fat_blocks > 0 &&
+                  (17 % straddle.blocks) > (straddle.blocks - straddle.fat_blocks) &&
+                  encode_deflate(Bytes(17, 0x33), straddle).size() == 1778,
+              "Mixed-width fat blocks price q and q+1 byte blocks accurately");
+        auto still_lean = plan_deflate(10, 1753, 10, false, false);
+        check(still_lean.packed_size == 1753 && !still_lean.fat_blocks,
+              "In-reach targets keep lean-only plans without fat blocks");
+        auto huge_mixed = plan_deflate(1ull << 54, 1e19, 0, false, false);
+        check(huge_mixed.packed_size > 0 && huge_mixed.blocks <= (1ull << 54),
+              "Large-n wide planning handles size_overflow cleanly");
         auto l = plan_lzma2(4096, 0, 4096, true, false);
         check(l.packed_size == 12 * 4096 + 1 && l.fat_blocks == 4096, "LZMA2 maximum length");
         check(encode_lzma2(Bytes(4096, 9), l).size() == l.packed_size, "LZMA2 maximum encodes");
@@ -110,6 +127,17 @@ int main() {
                   std::abs(static_cast<double>(gzip_size(4096, gz_beyond)) - 4096.0 * 300) <= 2 &&
                   encode_gzip(Bytes(4096, 6), gz_beyond).size() == gzip_size(4096, gz_beyond),
               "gzip targets past 28950% land within two bytes");
+        auto gz_mixed_single = plan_gzip(10, 1776, 10, false, false);
+        check(!gz_mixed_single.gzip_members && gz_mixed_single.width < 15 &&
+                  gz_mixed_single.fat_blocks > 0 && gzip_size(10, gz_mixed_single) == 1776 &&
+                  encode_gzip(Bytes(10, 0x61), gz_mixed_single).size() == 1776,
+              "Single-member gzip encodes mixed-width fat blocks to exact size");
+        auto gz_mixed_multi = plan_gzip(15, 4368, 15, false, false);
+        check(gz_mixed_multi.gzip_members > 0 && gz_mixed_multi.width < 15 &&
+                  gz_mixed_multi.fat_blocks > gz_mixed_multi.gzip_members &&
+                  gzip_size(15, gz_mixed_multi) == 4368 &&
+                  encode_gzip(Bytes(15, 0x62), gz_mixed_multi).size() == 4368,
+              "Multi-member gzip tail encodes mixed-width fat blocks to exact size");
         // BZip2: exact byte-value-independent domino-chain (6 tables = 5223 B/B) and flat (pure).
         check(encode_bzip2({}, plan_bzip2(0, 0, 0, true, false)).size() == 14, "Empty BZip2 stream");
         for (unsigned value = 0; value < 256; ++value)

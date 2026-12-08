@@ -320,6 +320,35 @@ def main():
                 cases.append({"case": f"wide/{fmt}/{codec}/{' '.join(options)}/{len(payload)}",
                               "archive_bytes": len(blob), "ratio": result["ratio_percent"]})
 
+        # Mixed-width DEFLATE/GZIP fat blocks (width 9..14 normal blocks + 15-bit fat blocks).
+        for label, payload, fmt, cap_blocks, target_size, expect_members in [
+            ("mixed-fat-zlib-10", bytes(range(10)), "zlib", 10, 1764, 0),
+            ("mixed-fat-zlib-17", bytes(range(17)), "zlib", 10, 1784, 0),
+            ("mixed-fat-gzip-single", bytes(range(10)), "gzip", 10, 1776, 0),
+            ("mixed-fat-gzip-multi", bytes(range(15)), "gzip", 15, 4368, -1),
+        ]:
+            source.write_bytes(payload)
+            dest = root / f"{label}.{fmt}"
+            result = cli("create", [source], dest, "--format", fmt, "--codec", "deflate",
+                         "--target-size", str(target_size), "--size-tolerance", "0",
+                         "--max-blocks", str(cap_blocks))
+            blob = dest.read_bytes()
+            stream = result["streams"][0]
+            assert len(blob) == result["archive_bytes"] == target_size, (label, len(blob), result)
+            assert stream["literal_bits"] < 15 and stream["fat_blocks"] > 0, (label, stream)
+            if fmt == "zlib":
+                assert zlib.decompress(blob) == payload
+                assert inspect_deflate(blob[2:-4], payload) == stream["blocks"]
+            else:
+                if expect_members == 0:
+                    assert stream["gzip_members"] == 0
+                else:
+                    assert stream["gzip_members"] > 0 and stream["fat_blocks"] > stream["gzip_members"]
+                assert inspect_gzip_members(blob, payload, stream["gzip_members"]) == stream["blocks"]
+                out = unpack7(dest)
+                assert [p.read_bytes() for p in out.iterdir()] == [payload]
+            cases.append({"case": label, "archive_bytes": len(blob), "ratio": result["ratio_percent"]})
+
         # BZip2 codec (ZIP Method 12, 7z 04 02 02, bz2, tar.bz2) with domino-chain tables.
         bz_source = root / "bz-sample.bin"
         for payload in (b"", b"\xff", bytes(range(256))):
