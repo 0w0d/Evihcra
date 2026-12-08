@@ -45,6 +45,8 @@
       {"source": "README_TR.md", "destination": "README_TR.md"},
       {"source": "CHANGELOG.md", "destination": "CHANGELOG.md"},
       {"source": "CONTRIBUTING.md", "destination": "CONTRIBUTING.md"},
+      {"source": "docs/BOUNDS_PROOF.md", "destination": "docs/BOUNDS_PROOF.md"},
+      {"source": "docs/BOUNDS_PROOF_EN.md", "destination": "docs/BOUNDS_PROOF_EN.md"},
       {"source": "distribution/manifest.json", "destination": "distribution/manifest.json"},
       {"source": "介绍文章.md", "destination": "介绍文章.md"},
       {"source": "LICENSE", "destination": "LICENSE"},

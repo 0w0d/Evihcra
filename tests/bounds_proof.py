@@ -124,7 +124,9 @@ def main():
     verify_bzip2_domino_optimality()
 
     def cli(*flags):
-        proc = subprocess.run([str(exe), *flags, "--json"], capture_output=True, text=True, timeout=120)
+        proc = subprocess.run(
+            [str(exe), *flags, "--json"], capture_output=True, text=True, encoding="utf-8", timeout=120
+        )
         assert proc.returncode == 0, (flags, proc.stderr)
         return json.loads(proc.stdout)
 
@@ -188,7 +190,7 @@ def main():
             1024 * 1024 + 15,
             "bloatli_min.br",
             [str(f_zero_1m), "--format", "br", "--codec", "bloatli", "-q", "0"],
-            lambda p: cli("test", str(p))["decoded_bytes"] == 1024 * 1024,
+            lambda p: _assert_eq(cli("test", str(p))["decoded_bytes"], 1024 * 1024),
         )
 
         # 2a. DEFLATE lower bound (zlib --target 100): ceil((9*n + 1107)/8) + 6

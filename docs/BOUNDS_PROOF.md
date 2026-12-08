@@ -295,7 +295,7 @@ $$
 运行仓库自带的验证脚本 [`tests/bounds_proof.py`](../tests/bounds_proof.py)，可在临时目录中：
 
 1. 数值复验 BZip2 单表 $TV_{\max} = 3315$（$129 \le S_{\mathrm{high}} \le 2^{16}$ 区间动态规划穷举）及所有 DEFLATE / BZip2 / Bloatli 位长常数；
-2. 调用已编译的 `Evihcra` / `evihcra-cli` 实际生成覆盖上述全部上下界与容器边界的代表性归档（包含官方三文件零误差 300%、1 MiB 全零 Bloatli 0 级、DEFLATE/GZIP/LZMA2/XZ/BZip2/Bloatli 11 级上下限、1 B `tar.bz2` 千万倍膨胀、1 B + 1000 空目录 ZIP）；
+2. 调用已编译的 `Evihcra` / `evihcra-cli` 实际生成 13 组覆盖上述全部上下界与容器边界的代表性归档（包含 1 MiB 全零 Bloatli 0 级、DEFLATE/GZIP/LZMA2/XZ/BZip2/Bloatli 11 级上下限、1 B `tar.bz2` 千万倍膨胀、1 B + 1000 空目录 ZIP）；
 3. 使用 Python 标准库（`zlib`、`gzip`、`bz2`、`lzma`、`zipfile`、`tarfile`）及内置 Brotli 解码器完成逐字节无损还原校验，并断言实测体积与上述理论公式精确吻合至单字节。
 
 ```sh
