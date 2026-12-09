@@ -167,7 +167,7 @@ macOS 使用 AppKit 原生 `.app`，Intel / Apple Silicon 共用 Universal 檔�
 ```
 
 `formats` 回傳能夠壓縮成的檔案類型、可壓縮的office文件類型；`--lang zh|ja|ko|en|fr|ru|ar|tr` 切換輸出語言；`--json` 回傳機器可讀的結果，欄位名稱不翻譯。密碼透過 `--ask-password` 或 `--password-stdin` 輸入，沒有命令列明文密碼參數。`--help` 可查看全部選項。在 `cmd.exe` 中互動使用 GUI 子系統程式時，若需等待命令結束，可寫 `start /wait "" Evihcra.exe ...`；腳本和管線可直接呼叫。
-
+ 
 結束代碼：`0` 成功，`2` 參數或限制條件失敗，`3` 執行錯誤，`130` 已取消。
  
 ## 🧪 大型檔案與測試檔案
