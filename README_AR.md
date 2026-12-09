@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/images/icon.png" width="112" height="112" alt="أيقونة Evihcra" /></p>
 
-<h1 align="center">Evihcra · 不压缩包</h1>
+<h1 align="center">Evihcra · 不压缩包</h1> 
 
 <p align="center" dir="rtl"><b>اجعل الملفات أكبر، مع بقائها قابلة للاستخراج بشكل طبيعي.</b><br/>صيغ أرشفة قياسية، بلا حشو عديم الفائدة. معالجة محلية، وواجهة Windows أصلية، وسطر أوامر.</p>
 
